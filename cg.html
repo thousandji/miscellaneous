@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>🚬 온라인 담배 타임</title>
+
+<style>
+body {
+    background: #111;
+    color: white;
+    text-align: center;
+    font-family: Arial;
+    padding-top: 80px;
+}
+
+/* 담배 */
+.cigarette {
+    position: relative;
+    width: 300px;
+    height: 40px;
+    margin: 20px auto;
+}
+
+.filter {
+    position: absolute;
+    right: 0;
+    width: 60px;
+    height: 100%;
+    background: #d4a373;
+    border-radius: 0 20px 20px 0;
+}
+
+.body {
+    position: absolute;
+    right: 60px;
+    height: 100%;
+    width: 240px;
+    background: #eee;
+    border-radius: 20px 0 0 20px;
+    transition: width 0.3s ease;
+}
+
+.fire {
+    position: absolute;
+    left: 0;
+    width: 10px;
+    height: 100%;
+    background: orange;
+    box-shadow: 0 0 10px red;
+    transition: all 0.2s ease;
+}
+
+/* 버튼 */
+button {
+    margin: 5px;
+    padding: 10px 20px;
+    font-size: 16px;
+    background: #222;
+    color: white;
+    border: 1px solid #555;
+    cursor: pointer;
+}
+
+.hidden {
+    display: none;
+}
+
+/* 퍼센트 + 카운터 */
+.info {
+    font-size: 20px;
+    margin-top: 10px;
+}
+
+/* 연기 */
+.smoke {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: rgba(200,200,200,0.6);
+    border-radius: 50%;
+    animation: rise 2s ease-out forwards;
+}
+
+@keyframes rise {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-120px) scale(2); opacity: 0; }
+}
+
+/* 재떨이 영역 */
+#ashtray {
+    margin-top: 60px;
+}
+
+/* 🥣 더 그릇같은 재떨이 */
+.tray {
+    width: 220px;
+    height: 60px;
+    margin: 0 auto;
+    border-radius: 50% / 30%;
+    background: radial-gradient(ellipse at center, #444 0%, #222 70%);
+    box-shadow: 
+        inset 0 5px 10px rgba(255,255,255,0.1),
+        inset 0 -5px 15px rgba(0,0,0,0.8),
+        0 5px 15px rgba(0,0,0,0.5);
+    position: relative;
+}
+
+/* 꽁초 */
+.butt {
+    width: 40px;
+    height: 16px;
+    margin: 3px auto;
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* 재 */
+.butt::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 50%;
+    height: 100%;
+    background: #444;
+}
+
+/* 필터 */
+.butt::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    width: 50%;
+    height: 100%;
+    background: #d4a373;
+}
+
+#butts {
+    margin-bottom: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>온라인 담배 타임 🚬</h1>
+
+<div class="cigarette">
+    <div class="body" id="body">
+        <div class="fire" id="fire"></div>
+    </div>
+    <div class="filter"></div>
+</div>
+
+<div class="info">
+    <div id="percent">100%</div>
+    <div>지금까지 <span id="counter">0</span> 개비</div>
+</div>
+
+<button id="smokeBtn" onclick="smoke()">한 모금 🚬</button>
+<button id="newBtn" class="hidden" onclick="newCigarette()">한 대 더 🚬</button>
+
+<div id="ashtray">
+    <div id="butts"></div>
+    <div class="tray"></div>
+</div>
+
+<script>
+let totalPuffs = 12;
+let currentPuff = 0;
+let totalCount = 0;
+const maxWidth = 240;
+
+function smoke() {
+    if (currentPuff >= totalPuffs) return;
+
+    currentPuff++;
+
+    let ratio = 1 - (currentPuff / totalPuffs);
+    let newWidth = maxWidth * ratio;
+
+    document.getElementById("body").style.width = newWidth + "px";
+    document.getElementById("percent").innerText = Math.round(ratio * 100) + "%";
+
+    createSmoke();
+    updateFireEffect();
+
+    if (currentPuff === totalPuffs) {
+        setTimeout(() => {
+            addButt();
+            totalCount++;
+            document.getElementById("counter").innerText = totalCount;
+
+            document.getElementById("smokeBtn").classList.add("hidden");
+            document.getElementById("newBtn").classList.remove("hidden");
+
+            alert("다 피웠다... 🚬");
+        }, 300);
+    }
+}
+
+/* 💨 연기 양 증가 */
+function createSmoke() {
+    const fire = document.getElementById("fire");
+
+    let smokeCount = 3;
+
+    if (currentPuff >= totalPuffs - 2) {
+        smokeCount = 8;  // 마지막 폭발
+    } else if (currentPuff >= totalPuffs - 4) {
+        smokeCount = 5;
+    }
+
+    for (let i = 0; i < smokeCount; i++) {
+        const s = document.createElement("div");
+        s.className = "smoke";
+
+        s.style.left = (Math.random() * 10) + "px";
+        s.style.top = "-10px";
+
+        fire.appendChild(s);
+        setTimeout(() => s.remove(), 2000);
+    }
+}
+
+/* 🔥 glow 강화 */
+function updateFireEffect() {
+    const fire = document.getElementById("fire");
+
+    if (currentPuff >= totalPuffs - 2) {
+        fire.style.background = "red";
+        fire.style.boxShadow = "0 0 25px red, 0 0 40px orange";
+    } else if (currentPuff >= totalPuffs - 4) {
+        fire.style.background = "orangered";
+        fire.style.boxShadow = "0 0 15px red";
+    } else {
+        fire.style.background = "orange";
+        fire.style.boxShadow = "0 0 10px red";
+    }
+}
+
+function newCigarette() {
+    currentPuff = 0;
+
+    document.getElementById("body").style.width = maxWidth + "px";
+    document.getElementById("percent").innerText = "100%";
+
+    document.getElementById("smokeBtn").classList.remove("hidden");
+    document.getElementById("newBtn").classList.add("hidden");
+
+    document.querySelectorAll(".smoke").forEach(s => s.remove());
+}
+
+function addButt() {
+    const butt = document.createElement("div");
+    butt.className = "butt";
+    document.getElementById("butts").prepend(butt);
+}
+</script>
+
+</body>
+</html>

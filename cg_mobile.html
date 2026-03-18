@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🚬 모바일 담배 타임</title>
+
+<style>
+body {
+    margin: 0;
+    background: #111;
+    color: white;
+    text-align: center;
+    font-family: Arial;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100vh;
+}
+
+/* 담배 */
+.cigarette {
+    position: relative;
+    width: 90%;
+    max-width: 320px;
+    height: 50px;
+    margin: 0 auto;
+    touch-action: manipulation;
+}
+
+/* 터치 영역 강조 */
+.cigarette:active {
+    transform: scale(0.97);
+}
+
+/* 필터 */
+.filter {
+    position: absolute;
+    right: 0;
+    width: 25%;
+    height: 100%;
+    background: #d4a373;
+    border-radius: 0 25px 25px 0;
+}
+
+/* 몸통 */
+.body {
+    position: absolute;
+    right: 25%;
+    height: 100%;
+    width: 75%;
+    background: #eee;
+    border-radius: 25px 0 0 25px;
+    transition: width 0.2s ease;
+}
+
+/* 불 */
+.fire {
+    position: absolute;
+    left: 0;
+    width: 12px;
+    height: 100%;
+    background: orange;
+    box-shadow: 0 0 10px red;
+    transition: all 0.2s ease;
+}
+
+/* 정보 */
+.info {
+    margin-top: 20px;
+    font-size: 20px;
+}
+
+/* 연기 */
+.smoke {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background: rgba(200,200,200,0.6);
+    border-radius: 50%;
+    animation: rise 2s ease-out forwards;
+}
+
+@keyframes rise {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-140px) scale(2.2); opacity: 0; }
+}
+
+/* 재떨이 */
+.tray {
+    width: 70%;
+    max-width: 260px;
+    height: 70px;
+    margin: 40px auto 0;
+    border-radius: 50% / 30%;
+    background: radial-gradient(ellipse at center, #444 0%, #222 70%);
+    box-shadow: inset 0 5px 10px rgba(255,255,255,0.1),
+                inset 0 -5px 15px rgba(0,0,0,0.8),
+                0 5px 15px rgba(0,0,0,0.5);
+}
+
+/* 꽁초 */
+.butt {
+    width: 40px;
+    height: 16px;
+    margin: 3px auto;
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+}
+
+.butt::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 50%;
+    height: 100%;
+    background: #444;
+}
+
+.butt::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    width: 50%;
+    height: 100%;
+    background: #d4a373;
+}
+
+/* 한 대 더 버튼 */
+#newBtn {
+    margin-top: 20px;
+    padding: 14px 24px;
+    font-size: 18px;
+    background: #222;
+    border: 1px solid #555;
+    color: white;
+}
+
+.hidden {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🚬 터치해서 한 모금</h2>
+
+<div class="cigarette" onclick="smoke()">
+    <div class="body" id="body">
+        <div class="fire" id="fire"></div>
+    </div>
+    <div class="filter"></div>
+</div>
+
+<div class="info">
+    <div id="percent">100%</div>
+    <div>총 흡연: <span id="counter">0</span></div>
+</div>
+
+<div id="butts"></div>
+<div class="tray"></div>
+
+<button id="newBtn" class="hidden" onclick="newCigarette()">한 대 더 🚬</button>
+
+<script>
+let totalPuffs = 12;
+let currentPuff = 0;
+let totalCount = 0;
+
+const bodyEl = document.getElementById("body");
+const fire = document.getElementById("fire");
+
+function smoke() {
+    if (currentPuff >= totalPuffs) return;
+
+    currentPuff++;
+
+    // 📱 진동 (지원 기기)
+    if (navigator.vibrate) navigator.vibrate(30);
+
+    let ratio = 1 - (currentPuff / totalPuffs);
+    bodyEl.style.width = (ratio * 75) + "%";
+
+    document.getElementById("percent").innerText =
+        Math.round(ratio * 100) + "%";
+
+    createSmoke();
+    updateFire();
+
+    if (currentPuff === totalPuffs) {
+        setTimeout(() => {
+            addButt();
+            totalCount++;
+            document.getElementById("counter").innerText = totalCount;
+
+            document.getElementById("newBtn").classList.remove("hidden");
+        }, 300);
+    }
+}
+
+/* 💨 연기 증가 */
+function createSmoke() {
+    let count = 3;
+
+    if (currentPuff >= totalPuffs - 2) count = 8;
+    else if (currentPuff >= totalPuffs - 4) count = 5;
+
+    for (let i = 0; i < count; i++) {
+        const s = document.createElement("div");
+        s.className = "smoke";
+
+        s.style.left = (Math.random() * 10) + "px";
+        s.style.top = "-10px";
+
+        fire.appendChild(s);
+        setTimeout(() => s.remove(), 2000);
+    }
+}
+
+/* 🔥 불 효과 */
+function updateFire() {
+    if (currentPuff >= totalPuffs - 2) {
+        fire.style.boxShadow = "0 0 30px red, 0 0 50px orange";
+        fire.style.background = "red";
+    } else if (currentPuff >= totalPuffs - 4) {
+        fire.style.boxShadow = "0 0 15px red";
+        fire.style.background = "orangered";
+    } else {
+        fire.style.boxShadow = "0 0 10px red";
+        fire.style.background = "orange";
+    }
+}
+
+function newCigarette() {
+    currentPuff = 0;
+
+    bodyEl.style.width = "75%";
+    document.getElementById("percent").innerText = "100%";
+
+    document.getElementById("newBtn").classList.add("hidden");
+}
+
+function addButt() {
+    const butt = document.createElement("div");
+    butt.className = "butt";
+    document.getElementById("butts").prepend(butt);
+}
+</script>
+
+</body>
+</html>
